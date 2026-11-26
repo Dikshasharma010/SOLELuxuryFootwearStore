@@ -177,7 +177,7 @@ export default function App() {
   )
   const [reviewIndex, setReviewIndex] = useState(0)
   useEffect(() => {
-    fetch("http://localhost:5000/api/products")
+    fetch("https://soleluxuryfootwearstore.onrender.com/api/products")
       .then((response) => response.json())
       .then((data) => {
         setProducts(data.products)
