@@ -55,124 +55,6 @@ const photos = {
     "https://images.unsplash.com/photo-1656105278871-eb7610066b60?auto=format&fit=crop&w=1000&q=85",
 }
 
-const products: Product[] = [
-  {
-    id: 1,
-    name: "The Amélie Stiletto",
-    category: "Stilettos",
-    price: 3499,
-    original: 4299,
-    rating: 4.9,
-    image: photos.grey,
-    color: "Pearl Grey",
-  },
-  {
-    id: 2,
-    name: "Celeste Slingback",
-    category: "Kitten Heels",
-    price: 2999,
-    rating: 4.8,
-    image: photos.brown,
-    color: "Caramel",
-  },
-  {
-    id: 3,
-    name: "Élan Satin Pump",
-    category: "Wedding Heels",
-    price: 3999,
-    original: 4699,
-    rating: 4.9,
-    image: photos.white,
-    color: "Ivory",
-  },
-  {
-    id: 4,
-    name: "Noir Crystal Heel",
-    category: "Party Wear",
-    price: 4499,
-    rating: 4.7,
-    image: photos.black,
-    color: "Midnight",
-  },
-  {
-    id: 5,
-    name: "Margot Classic Pump",
-    category: "Classic Pumps",
-    price: 3299,
-    original: 3899,
-    rating: 4.8,
-    image: photos.pumps,
-    color: "Champagne",
-  },
-  {
-    id: 6,
-    name: "Aurelia Block Heel",
-    category: "Block Heels",
-    price: 2799,
-    rating: 4.6,
-    image: photos.hats,
-    color: "Sand",
-  },
-  {
-    id: 7,
-    name: "Lumière Evening Heel",
-    category: "Party Wear",
-    price: 4299,
-    original: 4999,
-    rating: 4.9,
-    image: photos.silver,
-    color: "Silver Mist",
-  },
-  {
-    id: 8,
-    name: "Fleur Bridal Pump",
-    category: "Wedding Heels",
-    price: 3799,
-    rating: 4.8,
-    image: photos.ivory,
-    color: "Soft Ivory",
-  },
-  {
-    id: 9,
-    name: "Belle Bow Stiletto",
-    category: "Stilettos",
-    price: 3899,
-    rating: 4.9,
-    image: photos.editorial,
-    isNew: true,
-    color: "Rose Nude",
-  },
-  {
-    id: 10,
-    name: "Vienne Sculpted Heel",
-    category: "Block Heels",
-    price: 3599,
-    rating: 4.7,
-    image: photos.promo,
-    isNew: true,
-    color: "Espresso",
-  },
-  {
-    id: 11,
-    name: "Colette Pearl Slingback",
-    category: "Kitten Heels",
-    price: 3399,
-    rating: 4.8,
-    image: photos.grey,
-    isNew: true,
-    color: "Stone",
-  },
-  {
-    id: 12,
-    name: "Odette Satin Mule",
-    category: "Party Wear",
-    price: 4199,
-    rating: 4.9,
-    image: photos.brown,
-    isNew: true,
-    color: "Bronze",
-  },
-]
 
 const categories = [
   { name: "Stilettos", image: photos.black },
@@ -277,8 +159,13 @@ function ProductCard({
 }
 
 export default function App() {
+  const [products, setProducts] = useState<Product[]>([])
+  const [productsLoading, setProductsLoading] = useState(true)
+  const [productsError, setProductsError] = useState("")
+
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+
   const [cartOpen, setCartOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [wishlist, setWishlist] = useState<number[]>([])
@@ -289,7 +176,19 @@ export default function App() {
     "idle",
   )
   const [reviewIndex, setReviewIndex] = useState(0)
-
+  useEffect(() => {
+    fetch("http://localhost:5000/api/products")
+      .then((response) => response.json())
+      .then((data) => {
+        setProducts(data.products)
+        setProductsLoading(false)
+      })
+      .catch((error) => {
+        console.error("Error loading products:", error)
+        setProductsError("Unable to load products")
+        setProductsLoading(false)
+      })
+  }, [])
   const cartCount = Object.values(cart).reduce((sum, count) => sum + count, 0)
   const cartProducts = products.filter((product) => cart[product.id])
   const cartTotal = cartProducts.reduce(
@@ -651,9 +550,8 @@ export default function App() {
             >
               {reviews.map((review, index) => (
                 <article
-                  className={`review-card ${
-                    index === reviewIndex ? "featured" : ""
-                  }`}
+                  className={`review-card ${index === reviewIndex ? "featured" : ""
+                    }`}
                   key={review.name}
                 >
                   <div className="review-stars">
